@@ -1,0 +1,66 @@
+---
+version: "2.0"
+services:
+  couchdb:
+    image: couchdb:3.5.0
+    expose:
+      - port: 5984
+        as: 5984
+        to:
+          - global: true
+          - service: couchdb-backup
+    env:
+      - COUCHDB_USER=COUCHDB_USER
+      - COUCHDB_PASSWORD=COUCHDB_PASSWORD
+  couchdb-backup:
+    image: bobbyshmrd/couchdb-storj-backup:0.1
+    expose:
+      - port: 80
+        as: 80
+        to:
+          - global: true
+    env:
+      - COUCHDB_URL=http://couchdb:5984
+      - COUCHDB_USER=COUCHDB_USER
+      - COUCHDB_PASSWORD=COUCHDB_PASSWORD
+      - STORJ_BUCKET=STORJ_BUCKET
+      - AWS_ACCESS_KEY_ID=AWS_ACCESS_KEY_ID
+      - AWS_SECRET_ACCESS_KEY=AWS_SECRET_ACCESS_KEY
+      - AWS_DEFAULT_REGION=us-east-1
+      - BACKUP_INTERVAL=43200
+profiles:
+  compute:
+    couchdb:
+      resources:
+        cpu:
+          units: 1
+        memory:
+          size: 1gi
+        storage:
+          - size: 1Gi
+    couchdb-backup:
+      resources:
+        cpu:
+          units: 1
+        memory:
+          size: 1gi
+        storage:
+          - size: 1Gi
+  placement:
+    dcloud:
+      pricing:
+        couchdb:
+          denom: uakt
+          amount: 10000
+        couchdb-backup:
+          denom: uakt
+          amount: 10000
+deployment:
+  couchdb:
+    dcloud:
+      profile: couchdb
+      count: 1
+  couchdb-backup:
+    dcloud:
+      profile: couchdb-backup
+      count: 1

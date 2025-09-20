@@ -1,0 +1,13 @@
+FROM alpine:latest
+
+RUN apk add --no-cache curl jq tar bash rclone
+
+COPY init-couchdb.sh /usr/local/bin/init-couchdb.sh
+COPY backup-couchdb.sh /usr/local/bin/backup-couchdb.sh
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+
+RUN chmod +x /usr/local/bin/init-couchdb.sh \
+    && chmod +x /usr/local/bin/backup-couchdb.sh \
+    && chmod +x /usr/local/bin/entrypoint.sh
+
+CMD ["/usr/local/bin/entrypoint.sh"]
